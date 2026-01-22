@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Рекреационные ресурсы Братска - Отдых и туризм</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #f72585;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --success: #4cc9f0;
+            --info: #4895ef;
+            --warning: #f8961e;
+            --danger: #f94144;
+            --purple: #9d4edd;
+            --teal: #06d6a0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --radius: 16px;
+            --radius-lg: 24px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid rgba(67, 97, 238, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: translateY(-2px);
+        }
+
+        .logo-icon {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: rgba(67, 97, 238, 0.08);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 60%;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(26, 26, 46, 0.9), rgba(26, 26, 46, 0.95)),
+                        url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            height: 90vh;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: white;
+            margin-top: 80px;
+            border-radius: 0 0 40px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(67, 97, 238, 0.4), transparent 70%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            font-weight: 800;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-content p {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.2rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            transition: width 0.4s ease;
+            z-index: -1;
+            border-radius: 50px;
+        }
+
+        .cta-button:hover::before {
+            width: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(67, 97, 238, 0.5);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 5rem 0;
+        }
+
+        .section {
+            background: white;
+            padding: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 4vw, 4rem);
+            margin-bottom: 3rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: clamp(2.5rem, 4vw, 4rem);
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--dark);
+            margin-bottom: 1.2rem;
+            font-weight: 800;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .section-header p {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Categories */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .category-card {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: var(--radius);
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary);
+        }
+
+        .category-card i {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .category-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .category-card p {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* Objects Grid */
+        .objects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+            gap: 2.5rem;
+        }
+
+        .object-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--gray-light);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .object-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .object-image {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .object-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .object-card:hover .object-image img {
+            transform: scale(1.08);
+        }
+
+        .object-info {
+            padding: 2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .object-info h3 {
+            color: var(--dark);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .object-info p {
+            color: var(--gray);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .object-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .object-location {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .object-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .object-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Map Section */
+        .map-section {
+            background: white;
+            padding: clamp(3rem, 5vw, 5rem) clamp(1.5rem, 4vw, 4rem);
+            margin-bottom: 3rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-light);
+        }
+
+        #map {
+            height: clamp(400px, 60vh, 650px);
+            width: 100%;
+            border-radius: var(--radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 3px solid var(--primary);
+            z-index: 1;
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .map-btn {
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--primary);
+            padding: 0.9rem 1.8rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .map-btn:hover,
+        .map-btn.active {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.2);
+            border-color: transparent;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 4rem 0 2rem;
+            margin-top: 5rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-section h3 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .footer-section p {
+            color: #bdc3c7;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .footer-section i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-links a {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 1.1rem;
+        }
+
+        .social-links a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--gray-light);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            top: 80px;
+            right: -100%;
+            width: 280px;
+            height: calc(100vh - 80px);
+            background: white;
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+            z-index: 999;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mobile-nav.active {
+            right: 0;
+        }
+
+        .mobile-nav a {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 1rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .mobile-nav a:hover,
+        .mobile-nav a.active {
+            color: var(--primary);
+            background: rgba(67, 97, 238, 0.08);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .container {
+                padding: 0 1.5rem;
+            }
+            
+            .hero {
+                height: 80vh;
+                min-height: 500px;
+            }
+            
+            .map-controls {
+                gap: 0.8rem;
+            }
+            
+            .map-btn {
+                min-width: 180px;
+                padding: 0.8rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .logo {
+                font-size: 1.4rem;
+            }
+            
+            .hero {
+                height: 70vh;
+                min-height: 400px;
+                margin-top: 70px;
+                border-radius: 0 0 30px 30px;
+            }
+            
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+            
+            .cta-button {
+                padding: 1rem 2.5rem;
+                font-size: 1rem;
+            }
+            
+            .section {
+                padding: 2.5rem 1.5rem;
+                border-radius: 20px;
+            }
+            
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .categories {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .objects-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .object-image {
+                height: 220px;
+            }
+            
+            .object-info {
+                padding: 1.5rem;
+            }
+            
+            .object-info h3 {
+                font-size: 1.3rem;
+            }
+            
+            .map-controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.8rem;
+            }
+            
+            .map-btn {
+                min-width: 100%;
+                justify-content: center;
+            }
+            
+            #map {
+                height: 450px;
+                border-width: 2px;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2.5rem;
+            }
+            
+            .social-links {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+            
+            .hero {
+                height: 60vh;
+                min-height: 350px;
+            }
+            
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-content p {
+                font-size: 1rem;
+            }
+            
+            .cta-button {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .section {
+                padding: 2rem 1.25rem;
+                border-radius: 16px;
+            }
+            
+            .section-header h2 {
+                font-size: 1.6rem;
+            }
+            
+            .category-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .object-meta {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+            
+            .object-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            #map {
+                height: 350px;
+            }
+            
+            .mobile-nav {
+                width: 100%;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            header,
+            .cta-button,
+            .map-controls,
+            .object-btn,
+            footer {
+                display: none;
+            }
+            
+            .hero {
+                margin-top: 0;
+                border-radius: 0;
+                height: auto;
+                min-height: auto;
+            }
+            
+            .section {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            
+            #map {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#home" class="logo">
+                    <span class="logo-icon">🏞️</span>
+                    <span>Отдых в Братске</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="#home" class="active">Главная</a></li>
+                    <li><a href="#categories">Категории</a></li>
+                    <li><a href="#objects">Места</a></li>
+                    <li><a href="#map-section">Карта</a></li>
+                </ul>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <div class="mobile-nav" id="mobileNav">
+            <a href="#home" class="active">Главная</a>
+            <a href="#categories">Категории</a>
+            <a href="#objects">Места</a>
+            <a href="#map-section">Карта</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Рекреационные ресурсы Братска</h1>
+                <p>Откройте лучшие места для отдыха, туризма и активного досуга в уникальном городе на Ангаре</p>
+                <button class="cta-button" onclick="scrollToSection('categories')">
+                    <i class="fas fa-compass"></i> Исследовать места
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content container">
+        <!-- Categories Section -->
+        <section class="section" id="categories">
+            <div class="section-header">
+                <h2>Категории отдыха</h2>
+                <p>Выберите интересующее вас направление для отдыха и развлечений</p>
+            </div>
+            <div class="categories">
+                <div class="category-card" onclick="showCategory('parks')">
+                    <i class="fas fa-tree"></i>
+                    <h3>Парки и скверы</h3>
+                    <p>Зеленые зоны для спокойного отдыха и прогулок на природе</p>
+                </div>
+                <div class="category-card" onclick="showCategory('water')">
+                    <i class="fas fa-water"></i>
+                    <h3>Водоемы</h3>
+                    <p>Озера, реки, пляжи и зоны отдыха у воды</p>
+                </div>
+                <div class="category-card" onclick="showCategory('sport')">
+                    <i class="fas fa-running"></i>
+                    <h3>Спорт и активность</h3>
+                    <p>Стадионы, спортзалы, площадки для активного отдыха</p>
+                </div>
+                <div class="category-card" onclick="showCategory('culture')">
+                    <i class="fas fa-landmark"></i>
+                    <h3>Культура и история</h3>
+                    <p>Музеи, памятники, исторические достопримечательности</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Objects Section -->
+        <section class="section" id="objects">
+            <div class="section-header">
+                <h2>Популярные места отдыха</h2>
+                <p>Лучшие рекреационные объекты и зоны отдыха Братска</p>
+            </div>
+            <div class="objects-grid" id="objects-container">
+                <!-- Objects will be loaded here dynamically -->
+            </div>
+            <div class="loader" id="objectsLoader"></div>
+        </section>
+
+        <!-- Map Section -->
+        <section class="map-section" id="map-section">
+            <div class="section-header">
+                <h2>Карта рекреационных ресурсов</h2>
+                <p>Все места отдыха Братска на интерактивной карте</p>
+            </div>
+            
+            <div class="map-controls">
+                <button class="map-btn active" onclick="showAllOnMap()">
+                    <i class="fas fa-globe"></i> Показать все
+                </button>
+                <button class="map-btn" onclick="showCategoryOnMap('parks')">
+                    <i class="fas fa-tree"></i> Парки
+                </button>
+                <button class="map-btn" onclick="showCategoryOnMap('water')">
+                    <i class="fas fa-water"></i> Водоемы
+                </button>
+                <button class="map-btn" onclick="showCategoryOnMap('sport')">
+                    <i class="fas fa-running"></i> Спорт
+                </button>
+                <button class="map-btn" onclick="showCategoryOnMap('culture')">
+                    <i class="fas fa-landmark"></i> Культура
+                </button>
+            </div>
+            
+            <div id="map"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>О проекте</h3>
+                    <p><i class="fas fa-info-circle"></i> Сайт создан в рамках проекта по рекреационным ресурсам города Братска</p>
+                    <p><i class="fas fa-bullseye"></i> Цель - показать разнообразие возможностей для отдыха и туризма</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-envelope"></i> Email: bratsk.otdyh@mail.ru</p>
+                    <p><i class="fas fa-phone"></i> Телефон: 8 (395) 331-07-00</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Адрес: г. Братск, ул. Мира, 45</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="ВКонтакте"><i class="fab fa-vk"></i></a>
+                        <a href="#" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Полезная информация</h3>
+                    <p><i class="fas fa-clock"></i> График работы объектов может меняться в зависимости от сезона</p>
+                    <p><i class="fas fa-exclamation-circle"></i> Рекомендуем уточнять информацию перед посещением</p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2024 Рекреационные ресурсы Братска. Все права защищены.</p>
+                <p>Сайт оптимизирован для мобильных устройств и ПК</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Данные объектов с рабочими изображениями
+        const recreationalObjects = {
+    parks: [
+        {
+            id: 1,
+            name: "Парк культуры и отдыха",
+            description: "Центральный парк города с благоустроенными аллеями, детскими площадками, фонтанами и зонами для отдыха. Любимое место для семейных прогулок и мероприятий.",
+            location: "Центральный район, ул. Мира",
+            coords: [56.304545, 101.760491],
+            color: "#27ae60",
+            type: "park",
+            icon: "fa-tree",
+            image: "https://images.unsplash.com/photo-1519834785169-98be25ec3f84?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1519834785169-98be25ec3f84?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 2,
+            name: "Сквер Победы",
+            description: "Мемориальный комплекс с вечным огнем, посвященный героям Великой Отечественной войны. Ухоженная территория с аллеей героев.",
+            location: "Центральный район, пл. Победы", 
+            coords: [56.155313, 101.647151],
+            color: "#27ae60",
+            type: "park",
+            icon: "fa-monument",
+            image: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 3,
+            name: "Сквер 'Ангарские каскады'",
+            description: "Современный сквер с системой каскадных фонтанов, искусственными водопадами и художественной подсветкой.",
+            location: "Центральный район, ул. Подбельского",
+            coords: [56.1345, 101.6198],
+            color: "#27ae60", 
+            type: "park",
+            icon: "fa-fountain",
+            image: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 4,
+            name: "Сквер Первостроителей",
+            description: "Сквер посвященный строителям Братска с памятником первостроителям. Уютное место с благоустроенными аллеями.",
+            location: "Энергетик, ул. Приморская",
+            coords: [56.296561, 101.766321],
+            color: "#27ae60",
+            type: "park",
+            icon: "fa-hard-hat",
+            image: "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 15,
+            name: "Парк 'Молодежный'",
+            description: "Современный парк с экстрим-площадкой, скейт-парком и зонами для молодежного отдыха.",
+            location: "Падунский район, ул. Южная",
+            coords: [56.3185, 101.7432],
+            color: "#27ae60",
+            type: "park",
+            icon: "fa-users",
+            image: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 16,
+            name: "Сквер 'Семейный'",
+            description: "Уютный сквер с детскими городками, беседками и зонами для пикников. Идеален для семей с детьми.",
+            location: "Центральный район, ул. Кирова",
+            coords: [56.1423, 101.6321],
+            color: "#27ae60",
+            type: "park",
+            icon: "fa-home",
+            image: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        }
+    ],
+    water: [
+        {
+            id: 5,
+            name: "Падунский пляж",
+            description: "Крупнейшее водохранилище в мире по объему с живописными берегами. Идеальное место для рыбалки и водных прогулок.",
+            location: "Набережная Братского моря",
+            coords: [56.285669, 101.72455],
+            color: "#3498db",
+            type: "water",
+            icon: "fa-umbrella-beach",
+            image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 6,
+            name: "Братский залив", 
+            description: "Уютный залив с чистой водой, популярное место для купания, пикников и отдыха на природе.",
+            location: "Прибрежная зона, залив Ангары",
+            coords: [56.290129, 101.693947],
+            color: "#3498db",
+            type: "water",
+            icon: "fa-water",
+            image: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1439066615861-d1af74d74000?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 7,
+            name: "Яхт-клуб 'Братск'",
+            description: "Современный яхт-клуб с арендой яхт, катеров и обучением парусному спорту. Проводятся регаты и водные прогулки.",
+            location: "Берег водохранилища, мкрн. Энергетик",
+            coords: [56.301037, 101.735431],
+            color: "#3498db",
+            type: "water", 
+            icon: "fa-sailboat",
+            image: "https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 8,
+            name: "Пляж 'Братское взморье'",
+            description: "Популярный городской пляж с чистым песком. Отличное место для купания и пляжного отдыха.",
+            location: "Поселок зяба",
+            coords: [56.203553, 101.820057],
+            color: "#3498db",
+            type: "water",
+            icon: "fa-sun",
+            image: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 17,
+            name: "Рыболовная база 'Ангарская'",
+            description: "Специализированная база для рыбаков с арендой снаряжения и лодок. Организуются рыболовные туры.",
+            location: "Берег Ангары, 15 км от города",
+            coords: [56.2256, 101.8503],
+            color: "#3498db",
+            type: "water",
+            icon: "fa-fish",
+            image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 18,
+            name: "Водно-спортивный центр",
+            description: "Современный центр для занятий водными видами спорта: водные лыжи, вейкборд, каякинг.",
+            location: "Прибрежная зона, залив Водников",
+            coords: [56.2754, 101.7109],
+            color: "#3498db",
+            type: "water",
+            icon: "fa-person-swimming",
+            image: "https://images.unsplash.com/photo-1530549387789-4c1017266635?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1530549387789-4c1017266635?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        }
+    ],
+    sport: [
+        {
+            id: 9,
+            name: "Стадион 'Металлург'",
+            description: "Современный спортивный комплекс с футбольным полем, беговыми дорожками и трибунами.",
+            location: "Центральный Район, ул. Комсомольская",
+            coords: [56.158047, 101.610104],
+            color: "#e74c3c",
+            type: "sport",
+            icon: "fa-futbol",
+            image: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 10,
+            name: "Лыжная база 'Снежинка'",
+            description: "Профессионально подготовленные трассы для лыжников всех уровней. Прокат оборудования и зона отдыха.",
+            location: "Энергетик, Ул. Юбилейная", 
+            coords: [56.316023, 101.755977],
+            color: "#e74c3c",
+            type: "sport",
+            icon: "fa-person-skiing",
+            image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 11,
+            name: "Спорткомплекс 'Таежный'",
+            description: "Многофункциональный спортивный комплекс с бассейном, тренажерными залами, игровыми площадками.",
+            location: "Центральный район, ул. Комсомольская",
+            coords: [56.159211, 101.612144],
+            color: "#e74c3c",
+            type: "sport",
+            icon: "fa-dumbbell",
+            image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 19,
+            name: "Велопарк 'Экстрим'",
+            description: "Специализированный парк для велоспорта с трассами разной сложности, памп-треком и зоной для трюков.",
+            location: "Падунский район, лесопарковая зона",
+            coords: [56.3312, 101.7287],
+            color: "#e74c3c",
+            type: "sport",
+            icon: "fa-bicycle",
+            image: "https://images.unsplash.com/photo-1531048563740-d3c8b5ec5c0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1531048563740-d3c8b5ec5c0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 20,
+            name: "Теннисный клуб 'Ангара'",
+            description: "Крытые и открытые теннисные корты с профессиональным покрытием. Обучение и аренда инвентаря.",
+            location: "Центральный район, ул. Спортивная",
+            coords: [56.1478, 101.6254],
+            color: "#e74c3c",
+            type: "sport",
+            icon: "fa-table-tennis-paddle-ball",
+            image: "https://images.unsplash.com/photo-1595435934247-5d33b7f92c70?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1595435934247-5d33b7f92c70?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 21,
+            name: "Скалодром 'Вертикаль'",
+            description: "Современный скалодром с трассами разной сложности. Подходит как для новичков, так и для опытных скалолазов.",
+            location: "Энергетик, ул. Индустриальная",
+            coords: [56.3089, 101.7623],
+            color: "#e74c3c",
+            type: "sport",
+            icon: "fa-mountain",
+            image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        }
+    ],
+    culture: [
+        {
+            id: 12,
+            name: "Братская ГЭС",
+            description: "Легендарная гидроэлектростанция - символ города и одна из крупнейших ГЭС мира. Проводятся экскурсии для туристов.",
+            location: "Энергетик, плотина ГЭС",
+            coords: [56.2916, 101.7764],
+            color: "#9b59b6", 
+            type: "culture",
+            icon: "fa-industry",
+            image: "https://tkgorod.ru/media/filer_public_thumbnails/filer_public/29/b0/29b090af-4089-4206-9263-9600aebaef3f/10730.jpg__1500x1500_q100_ALIAS-1500x1500_subsampling-2.jpg",
+            imagePopup: "https://apartos.ru/uploads/images/landmarks/f_1-49999/f100-199/gallery-landmark-192-9ad7.jpg"
+        },
+        {
+            id: 13,
+            name: "Музей 'Ангарская деревня'",
+            description: "Архитектурно-этнографический музей под открытым небом. Уникальные экспонаты истории и культуры Приангарья.",
+            location: "Центральный район, ул. Комсомольская",
+            coords: [56.221119, 101.678929],
+            color: "#9b59b6",
+            type: "culture",
+            icon: "fa-museum",
+            image: "https://images.unsplash.com/photo-1588666309990-d68f08e3d4c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://apartos.ru/uploads/images/landmarks/f_1-49999/f100-199/gallery-landmark-192-df63.jpg"
+        },
+        {
+            id: 14, 
+            name: "Памятник Воинам Интернационалистам",
+            description: "Монумент, посвященный воинам-интернационалистам, участникам боевых действий в Афганистане и других локальных конфликтах.",
+            location: "Энергетик, Ул. Олимпийская",
+            coords: [56.311708, 101.740198],
+            color: "#9b59b6",
+            type: "culture",
+            icon: "fa-monument",
+            image: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 22,
+            name: "Художественная галерея 'Сибирь'",
+            description: "Галерея современного искусства с работами местных художников и фотографов. Проводятся выставки и мастер-классы.",
+            location: "Центральный район, ул. Кирова",
+            coords: [56.1389, 101.6287],
+            color: "#9b59b6",
+            type: "culture",
+            icon: "fa-palette",
+            image: "https://images.unsplash.com/photo-1563089145-599997674d42?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1563089145-599997674d42?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 23,
+            name: "Театр кукол 'Тирлямы'",
+            description: "Единственный в Иркутской области профессиональный театр кукол. Представления для детей и взрослых.",
+            location: "Центральный район, ул. Ленина",
+            coords: [56.1512, 101.6189],
+            color: "#9b59b6",
+            type: "culture",
+            icon: "fa-masks-theater",
+            image: "https://images.unsplash.com/photo-1514306191717-452ec28c7814?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1514306191717-452ec28c7814?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        },
+        {
+            id: 24,
+            name: "Краеведческий музей",
+            description: "Экспозиция, посвященная истории Братска и Приангарья от древних времен до наших дней.",
+            location: "Центральный район, ул. Мира",
+            coords: [56.1496, 101.6223],
+            color: "#9b59b6",
+            type: "culture",
+            icon: "fa-landmark",
+            image: "https://images.unsplash.com/photo-1572244460418-f2fb2252d6b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+            imagePopup: "https://images.unsplash.com/photo-1572244460418-f2fb2252d6b1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        }
+    ]
+};
+
+        // Глобальные переменные
+        let map;
+        let markers = [];
+        let currentCategory = 'all';
+
+        // Инициализация карты
+        function initMap() {
+            map = L.map('map').setView([56.1325, 101.614], 12);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            addAllMarkers();
+        }
+
+        function addAllMarkers() {
+            clearMarkers();
+            
+            Object.values(recreationalObjects).flat().forEach(obj => {
+                createMarker(obj, 'all');
+            });
+        }
+
+        function createMarker(obj, context) {
+            const isHighlighted = context === 'category';
+            const iconSize = isHighlighted ? 45 : 40;
+            const iconHtml = `
+                <div style="
+                    background: ${obj.color}; 
+                    width: ${iconSize}px; 
+                    height: ${iconSize}px; 
+                    border-radius: 50%; 
+                    border: 4px solid white;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-weight: bold;
+                    font-size: ${isHighlighted ? 18 : 16}px;
+                "><i class="fas ${obj.icon}"></i></div>`;
+
+            const customIcon = L.divIcon({
+                className: 'custom-marker',
+                html: iconHtml,
+                iconSize: [iconSize, iconSize],
+                iconAnchor: [iconSize/2, iconSize/2]
+            });
+
+            const marker = L.marker(obj.coords, { icon: customIcon })
+                .addTo(map)
+                .bindPopup(createPopupContent(obj));
+
+            markers.push({
+                marker: marker,
+                category: obj.type,
+                id: obj.id
+            });
+
+            return marker;
+        }
+
+        function createPopupContent(obj) {
+            return `
+                <div style="min-width: 300px; padding: 20px;">
+                    <div style="width: 100%; height: 180px; overflow: hidden; border-radius: 12px; margin-bottom: 15px;">
+                        <img src="${obj.image}" alt="${obj.name}" style="width: 100%; height: 100%; object-fit: cover;"
+                             loading="lazy">
+                    </div>
+                    <h3 style="margin: 0 0 12px 0; color: ${obj.color}; border-bottom: 2px solid ${obj.color}; padding-bottom: 8px; font-size: 1.3rem;">
+                        <i class="fas ${obj.icon}"></i> ${obj.name}
+                    </h3>
+                    <p style="margin: 0 0 12px 0; font-size: 15px; line-height: 1.5; color: #555;">${obj.description}</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <span style="font-size: 13px; color: #666; background: #f8f9fa; padding: 6px 12px; border-radius: 15px;">
+                            <i class="fas fa-map-marker-alt"></i> ${obj.location}
+                        </span>
+                        <button onclick="focusOnObject(${obj.id})" style="
+                            background: ${obj.color};
+                            color: white;
+                            border: none;
+                            padding: 8px 16px;
+                            border-radius: 20px;
+                            cursor: pointer;
+                            font-size: 13px;
+                            font-weight: 600;
+                            transition: all 0.3s;
+                        " onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                            <i class="fas fa-search-plus"></i> Увеличить
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function clearMarkers() {
+            markers.forEach(item => {
+                map.removeLayer(item.marker);
+            });
+            markers = [];
+        }
+
+        function showAllOnMap() {
+            currentCategory = 'all';
+            addAllMarkers();
+            map.setView([56.1325, 101.614], 12);
+            updateMapButtons('all');
+            closeMobileMenu();
+        }
+
+        function showCategoryOnMap(category) {
+            currentCategory = category;
+            clearMarkers();
+            updateMapButtons(category);
+            
+            const categoryObjects = recreationalObjects[category] || [];
+            const categoryBounds = [];
+            
+            categoryObjects.forEach(obj => {
+                const marker = createMarker(obj, 'category');
+                marker.openPopup();
+                categoryBounds.push(obj.coords);
+            });
+
+            if (categoryBounds.length > 0) {
+                const bounds = L.latLngBounds(categoryBounds);
+                map.fitBounds(bounds, { padding: [50, 50] });
+            }
+            
+            closeMobileMenu();
+        }
+
+        function updateMapButtons(activeCategory) {
+            document.querySelectorAll('.map-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (activeCategory === 'all') {
+                document.querySelector('.map-btn:nth-child(1)').classList.add('active');
+            } else {
+                const categoryButtons = document.querySelectorAll('.map-btn');
+                for (let i = 1; i < categoryButtons.length; i++) {
+                    if (categoryButtons[i].onclick.toString().includes(activeCategory)) {
+                        categoryButtons[i].classList.add('active');
+                        break;
+                    }
+                }
+            }
+        }
+
+        function focusOnObject(objectId) {
+            let foundObj = null;
+            let foundCategory = null;
+            
+            for (const category in recreationalObjects) {
+                const obj = recreationalObjects[category].find(item => item.id === objectId);
+                if (obj) {
+                    foundObj = obj;
+                    foundCategory = category;
+                    break;
+                }
+            }
+            
+            if (foundObj) {
+                if (currentCategory !== foundCategory && currentCategory !== 'all') {
+                    showCategoryOnMap(foundCategory);
+                }
+                
+                map.setView(foundObj.coords, 16);
+                
+                markers.forEach(item => {
+                    if (item.id === objectId) {
+                        item.marker.openPopup();
+                    }
+                });
+                
+                scrollToSection('map-section');
+                closeMobileMenu();
+            }
+        }
+
+        function showCategory(category) {
+            const container = document.getElementById('objects-container');
+            const objects = recreationalObjects[category] || [];
+            
+            container.innerHTML = objects.map(obj => `
+                <div class="object-card">
+                    <div class="object-image">
+                        <img src="${obj.image}" alt="${obj.name}" loading="lazy">
+                    </div>
+                    <div class="object-info">
+                        <h3><i class="fas ${obj.icon}"></i> ${obj.name}</h3>
+                        <p>${obj.description}</p>
+                        <div class="object-meta">
+                            <span class="object-location">
+                                <i class="fas fa-map-marker-alt"></i> ${obj.location}
+                            </span>
+                            <button class="object-btn" onclick="focusOnObject(${obj.id})">
+                                <i class="fas fa-map-marked-alt"></i> На карте
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            scrollToSection('objects');
+            closeMobileMenu();
+        }
+
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                const headerHeight = document.querySelector('header').offsetHeight;
+                const elementPosition = element.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerHeight - 20;
+                
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        // Mobile Menu Functions
+        function toggleMobileMenu() {
+            const mobileNav = document.getElementById('mobileNav');
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            
+            mobileNav.classList.toggle('active');
+            menuBtn.innerHTML = mobileNav.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        }
+
+        function closeMobileMenu() {
+            const mobileNav = document.getElementById('mobileNav');
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            
+            mobileNav.classList.remove('active');
+            menuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize map
+            initMap();
+            
+            // Show initial category
+            showCategory('parks');
+            
+            // Mobile menu
+            document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+            
+            // Close mobile menu when clicking on links
+            document.querySelectorAll('.mobile-nav a').forEach(link => {
+                link.addEventListener('click', closeMobileMenu);
+            });
+            
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId !== '#') {
+                        scrollToSection(targetId.substring(1));
+                    }
+                });
+            });
+            
+            // Update active nav link on scroll
+            window.addEventListener('scroll', function() {
+                const sections = document.querySelectorAll('section[id]');
+                const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav a');
+                
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (scrollY >= sectionTop - 200) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+            
+            // Touch events for mobile
+            let touchStartY = 0;
+            document.addEventListener('touchstart', function(e) {
+                touchStartY = e.touches[0].clientY;
+            }, { passive: true });
+            
+            // Lazy load images
+            const imageObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.src;
+                        imageObserver.unobserve(img);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('img[data-src]').forEach(img => {
+                imageObserver.observe(img);
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMobileMenu();
+                }
+            });
+        });
+
+        // Performance optimization
+        let resizeTimeout;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(function() {
+                if (map) {
+                    map.invalidateSize();
+                }
+            }, 250);
+        });
+    </script>
+</body>
+</html>
